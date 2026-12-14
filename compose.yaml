@@ -1,0 +1,75 @@
+# Локальное окружение разработки. Запуск одной командой: docker compose up
+name: haxlet-cal
+
+services:
+  # Фронтенд (React + Vite). Открывайте http://localhost:8080
+  # Запросы /api проксируются в backend, поэтому всё работает с одного адреса.
+  web:
+    image: node:26-alpine
+    working_dir: /workspace
+    command: sh -c 'npm ci --no-audit --no-fund && npm run dev -w frontend'
+    environment:
+      API_PROXY_TARGET: http://app
+    ports:
+      - '127.0.0.1:${HTTP_PORT:-8080}:5173'
+    volumes:
+      - ./:/workspace
+      - node_modules:/workspace/node_modules
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:5173/']
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  # Бэкенд (Symfony, JSON API). Напрямую доступен на http://localhost:8081/api
+  app:
+    build: ./backend
+    ports:
+      - '127.0.0.1:${API_PORT:-8081}:80'
+    volumes:
+      - ./backend:/app
+      # Контракт нужен тестам, чтобы сверять с ним ответы.
+      - ./contract:/contract:ro
+      - app_var:/app/var
+      - caddy_data:/data
+    depends_on:
+      database:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', '-o', '/dev/null', 'http://localhost/api/calendar']
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 180s
+
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-d', 'app', '-U', 'app']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Перехватывает письма: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+
+volumes:
+  app_var:
+  caddy_data:
+  db_data:
+  node_modules:
