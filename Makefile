@@ -27,9 +27,11 @@ test:
 
 lint: ## Статический анализ, стиль и проверка типов
 	$(PHP) sh -c 'composer install -q && bin/console cache:warmup -q \
+		&& bin/console doctrine:database:create --env=test --if-not-exists \
+		&& bin/console doctrine:migrations:migrate --env=test --no-interaction -q \
 		&& vendor/bin/phpstan analyse --no-progress \
 		&& vendor/bin/php-cs-fixer fix --dry-run --diff \
-		&& bin/console doctrine:schema:validate'
+		&& bin/console doctrine:schema:validate --env=test'
 	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run typecheck -w frontend'
 
 fix:
