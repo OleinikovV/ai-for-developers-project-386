@@ -168,12 +168,10 @@ docker compose exec app bin/console app:availability:remove 1
 ## Тесты и проверки
 
 ```bash
-make test
+make check
 ```
 
-```bash
-make lint
-```
+Команда последовательно запускает `make test` и `make lint`. Те же проверки и тест конкурентной записи `make race` выполняются в GitHub Actions на каждый `push`.
 
 `make fix` исправляет стиль кода.
 

@@ -2,7 +2,7 @@
 PHP = docker compose run --rm app
 NODE = docker compose run --rm --no-deps web
 
-.PHONY: up down logs generate test lint fix race reset
+.PHONY: up down logs generate check test lint fix race reset
 
 up: ## Запустить проект: http://localhost:8080
 	docker compose up --build
@@ -15,6 +15,8 @@ logs:
 
 generate: ## OpenAPI из TypeSpec и клиент фронтенда из OpenAPI
 	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run generate'
+
+check: test lint ## Все обязательные проверки локально и в CI
 
 test:
 	$(PHP) sh -c 'composer install -q \

@@ -1,93 +1,47 @@
 # AGENTS.md
 
-## О проекте
+## Устройство проекта
 
-«Календарь звонков» — сервис записи гостей на встречи без регистрации. Владелец календаря один: он управляет типами встреч, доступностью и списком предстоящих звонков.
+«Календарь звонков» — сервис записи гостей на встречи. Бэкенд в `backend/` — модульный монолит на Symfony и Doctrine; фронтенд в `frontend/` — React и TypeScript; контракт API в `contract/` — TypeSpec и OpenAPI.
 
-- `backend/` — PHP 8.4, Symfony 7.4, Doctrine ORM, PostgreSQL 17.
-- `frontend/` — React, TypeScript, React Router, Vite.
-- `contract/` — TypeSpec-контракт и сгенерированный OpenAPI.
-- `scripts/race.mjs` — проверка защиты от одновременной записи на один слот.
+В модулях бэкенда используются `Controller`, `Service`, `Entity`, `Repository`, `Dto` и `View`. Сгенерированный клиент фронтенда находится в `frontend/src/api/generated`.
 
-Бэкенд — модульный монолит. Внутри модулей контроллеры находятся в `Controller`, бизнес-логика — в `Service`, сущности и репозитории — в `Entity` и `Repository`, входные и выходные объекты API — в `Dto` и `View`.
+## Команды
 
-## Запуск и окружение
-
-Для разработки нужны Docker и Docker Compose. PHP, Composer и Node.js на хосте не требуются: команды `make` запускают их в контейнерах.
+Для разработки нужны Docker и Docker Compose; PHP, Composer и Node.js на хосте не требуются.
 
 ```bash
-make up       # Собрать и запустить проект: http://localhost:8080
-make down     # Остановить контейнеры
-make logs     # Смотреть логи
+make up        # Запустить проект: http://localhost:8080
+make check     # Все обязательные проверки: test + lint
+make test      # PHPUnit, миграции тестовой БД и сборка frontend
+make lint      # PHPStan, PHP CS Fixer, Doctrine schema и TypeScript
+make fix       # Автоисправить стиль PHP
+make generate  # Обновить OpenAPI и клиентский SDK из TypeSpec
+make race      # Проверить 20 конкурентных записей на запущенном проекте
+make down      # Остановить проект
+make logs      # Смотреть логи
 ```
 
-API доступен на `http://localhost:8081/api`, Mailpit — на `http://localhost:8025`.
+Перед завершением изменений запускать `make check`; при изменении логики записи — также `make race`. GitHub Actions выполняет те же команды на каждый `push`.
 
-`make reset` останавливает окружение и **безвозвратно удаляет данные PostgreSQL**. Не запускать без явной необходимости.
+`make race` оставляет одну запись в локальной базе. `make reset` безвозвратно удаляет данные PostgreSQL: не запускать без явного разрешения пользователя.
 
-## Тесты и проверки
+## Правила
 
-```bash
-make test     # PHPUnit, миграции тестовой БД и сборка frontend
-make lint     # PHPStan, PHP CS Fixer, Doctrine schema и TypeScript
-make fix      # Автоисправление стиля PHP
-make race     # 20 одновременных записей на один слот; проект должен быть запущен
-```
-
-Перед завершением изменений запускать как минимум `make test` и `make lint`. Для изменений логики записи дополнительно проверять `make race`.
-
-Тесты API сверяют ответы с `contract/openapi.yaml`; лишние поля считаются ошибкой. Набор маршрутов Symfony также должен точно совпадать с операциями контракта.
-
-## Контракт и генерация
-
-Источник истины для API — `contract/main.tsp`.
-
-После его изменения:
-
-```bash
-make generate
-```
-
-Команда обновляет `contract/openapi.yaml` и `frontend/src/api/generated`. Сгенерированные файлы нужно включать в изменения, но не редактировать вручную. Фронтенд обращается к API только через сгенерированный SDK.
-
-## Правила изменений
-
-- Делать минимальные изменения, необходимые для задачи, и следовать стилю соседнего кода.
-- Для изменений бизнес-логики добавлять или обновлять тесты.
-- Не изменять существующие тесты ради обхода ошибки: сначала найти причину в реализации или контракте.
-- Сохранять единый формат ошибок API: `{ code, message, violations? }`.
+- Источник истины API — `contract/main.tsp`. После его изменения выполнить `make generate` и включить результаты в изменения.
+- Не редактировать вручную `contract/openapi.yaml` и `frontend/src/api/generated`; фронтенд обращается к API только через SDK.
+- Для изменений бизнес-логики добавлять или обновлять тесты. Тесты API должны соответствовать OpenAPI.
 - Не удалять и не редактировать `.github/workflows/hexlet-check.yml`.
-- Не выполнять `make reset` и деструктивные Git-операции без явного разрешения пользователя.
 
 ## Коммиты
 
-Все коммиты должны следовать [Conventional Commits](https://www.conventionalcommits.org/ru/):
-
-```text
-type(optional-scope): description
-```
-
-Примеры:
+Использовать [Conventional Commits](https://www.conventionalcommits.org/ru/): `type(optional-scope): description`.
 
 ```text
 feat(booking): add booking cancellation
 fix(api): reject overlapping bookings
 docs: update local setup instructions
-test(availability): cover weekly closing rules
+ci: run project checks on every push
 ```
 
-Основные типы:
-
-- `feat` — новая функциональность;
-- `fix` — исправление ошибки;
-- `docs` — документация;
-- `style` — форматирование без изменения поведения;
-- `refactor` — рефакторинг без изменения поведения;
-- `perf` — улучшение производительности;
-- `test` — тесты;
-- `build` — сборка и зависимости;
-- `ci` — CI и автоматические проверки;
-- `chore` — прочие служебные изменения;
-- `revert` — откат изменения.
-
-Scope необязателен. Описание должно быть коротким и отражать суть изменения. Для обратно несовместимых изменений использовать `!` после типа или scope и пояснение `BREAKING CHANGE:` в теле коммита.
+Основные типы: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Для обратно несовместимых изменений добавить `!` после типа или scope и пояснение `BREAKING CHANGE:` в теле коммита.

@@ -1,5 +1,5 @@
 # Образ для локальной разработки: FrankenPHP (веб-сервер + PHP) и нужные расширения.
-FROM dunglas/frankenphp:1-php8.4
+FROM dunglas/frankenphp:1.14.1-php8.4.28@sha256:055ee96d7d3dc72e7017bdb0e538bb8f979420e166343528b11af6c53183dd2f
 
 RUN install-php-extensions @composer intl opcache pdo_pgsql zip
 
