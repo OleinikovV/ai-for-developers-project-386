@@ -33,6 +33,18 @@ make logs      # Смотреть логи
 - Для изменений бизнес-логики добавлять или обновлять тесты. Тесты API должны соответствовать OpenAPI.
 - Не удалять и не редактировать `.github/workflows/hexlet-check.yml`.
 
+## Agent skills
+
+Скилы проекта лежат в `.claude/skills`, версии закреплены в `skills-lock.json` (восстановить: `npx skills install`).
+
+### Issue tracker
+
+Задачи ведутся в GitHub Issues этого репозитория, работа с ними — через `gh`. См. `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Один контекст: термины в `GLOSSARY.md` в корне, решения — в `docs/adr/`. См. `docs/agents/domain.md`.
+
 ## Коммиты
 
 Использовать [Conventional Commits](https://www.conventionalcommits.org/ru/): `type(optional-scope): description`.
