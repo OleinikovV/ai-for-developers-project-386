@@ -57,7 +57,8 @@ final class SetupCommand
         $this->entityManager->flush();
 
         $this->eventTypes->create($owner, new EventTypeData('Короткий звонок', 'Быстро обсудить один вопрос.', 30));
-        $this->eventTypes->create($owner, new EventTypeData('Консультация', 'Подробный разбор задачи.', 60));
+        $consultation = $this->eventTypes->create($owner, new EventTypeData('Консультация', 'Подробный разбор задачи.', 60));
+        $this->eventTypes->makePrimary($consultation);
 
         $io->success(sprintf('Создан владелец %s. Ссылка для гостей: /book/%s', $this->email, $this->slug));
 

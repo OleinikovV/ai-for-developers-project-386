@@ -205,6 +205,52 @@ paths:
                 $ref: '#/components/schemas/ApiError'
       tags:
         - public
+  /api/calendars/{slug}/event-types/{eventTypeId}/nearest-slot:
+    get:
+      operationId: getNearestSlot
+      description: |-
+        Ближайший свободный слот в окне записи, который начинается позже after
+        (по умолчанию — позже текущего момента).
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: eventTypeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: after
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+          explode: false
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NearestSlot'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      tags:
+        - public
   /api/calendars/{slug}/event-types/{eventTypeId}/slots:
     get:
       operationId: listSlots
@@ -402,7 +448,9 @@ paths:
   /api/owner/event-types/{id}:
     put:
       operationId: updateEventType
-      description: Уже созданные встречи сохраняют своё время окончания.
+      description: |-
+        Уже созданные встречи сохраняют своё время окончания.
+        409 primary_event_type_required — основной тип нельзя скрыть.
       parameters:
         - name: id
           in: path
@@ -435,6 +483,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Действие нарушает правило основного типа встречи.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '422':
           description: Client error
           content:
@@ -449,6 +503,46 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/EventTypeInput'
+  /api/owner/event-types/{id}/primary:
+    put:
+      operationId: makeEventTypePrimary
+      description: |-
+        Сделать тип встречи основным; отметка с прежнего основного снимается.
+        409 event_type_hidden — скрытый тип нельзя сделать основным.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerEventType'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: Действие нарушает правило основного типа встречи.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      tags:
+        - owner
 components:
   schemas:
     ApiError:
@@ -625,6 +719,7 @@ components:
         - title
         - description
         - durationMinutes
+        - primary
       properties:
         id:
           type: integer
@@ -637,6 +732,9 @@ components:
           type: integer
           format: int32
           description: Длительность встречи и слота, минуты.
+        primary:
+          type: boolean
+          description: 'Основной тип встречи: на него ведёт быстрая запись с главной страницы.'
       additionalProperties:
         not: {}
       description: Тип встречи, доступный гостю.
@@ -696,6 +794,20 @@ components:
           type: string
       additionalProperties:
         not: {}
+    NearestSlot:
+      type: object
+      required:
+        - timeZone
+      properties:
+        timeZone:
+          type: string
+        slot:
+          allOf:
+            - $ref: '#/components/schemas/Slot'
+          description: Нет, если в окне записи свободного времени не осталось.
+      additionalProperties:
+        not: {}
+      description: Ближайший свободный слот для быстрой записи.
     OwnerBooking:
       type: object
       required:
@@ -731,6 +843,7 @@ components:
         - description
         - durationMinutes
         - active
+        - primary
       properties:
         id:
           type: integer
@@ -745,6 +858,11 @@ components:
         active:
           type: boolean
           description: Скрытые типы не показываются гостям.
+        primary:
+          type: boolean
+          description: |-
+            Основной тип встречи ровно один среди активных типов владельца:
+            его нельзя скрыть, пока основным не отмечен другой тип.
       additionalProperties:
         not: {}
       description: Тип встречи в кабинете владельца.

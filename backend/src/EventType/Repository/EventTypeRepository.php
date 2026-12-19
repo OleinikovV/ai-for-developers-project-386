@@ -25,6 +25,11 @@ class EventTypeRepository extends ServiceEntityRepository
         return $this->findBy(['owner' => $owner], ['durationMinutes' => 'ASC', 'id' => 'ASC']);
     }
 
+    public function findPrimary(User $owner): ?EventType
+    {
+        return $this->findOneBy(['owner' => $owner, 'primary' => true]);
+    }
+
     /**
      * @return list<EventType>
      */

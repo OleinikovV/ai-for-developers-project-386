@@ -49,6 +49,23 @@ final class SlotProvider
         return $calendar;
     }
 
+    /**
+     * Ближайший свободный слот в окне записи, начинающийся позже $after
+     * (без него — ближайший из ещё не начавшихся).
+     */
+    public function nearest(EventType $eventType, ?\DateTimeImmutable $after = null): ?TimeRange
+    {
+        foreach ($this->calendar($eventType) as $day) {
+            foreach ($day['slots'] as $slot) {
+                if (null === $after || $slot->start > $after) {
+                    return $slot;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public function findFreeSlot(EventType $eventType, \DateTimeImmutable $startsAt): ?TimeRange
     {
         $day = $startsAt->setTimezone($eventType->getOwner()->getTimezone())->format('Y-m-d');

@@ -17,7 +17,9 @@ use App\User\View\CalendarProfileView;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
@@ -69,6 +71,21 @@ class PublicCalendarController extends AbstractController
         ]);
     }
 
+    /** Для быстрой записи: слот выбирает система, гость его не меняет. */
+    #[Route('/calendars/{slug}/event-types/{eventTypeId}/nearest-slot', name: 'api_calendar_nearest_slot', requirements: ['eventTypeId' => '\d{1,9}'], methods: ['GET'])]
+    public function nearestSlot(string $slug, int $eventTypeId, #[MapQueryParameter] ?string $after = null): JsonResponse
+    {
+        $eventType = $this->eventType($this->owner($slug), $eventTypeId);
+        $slot = $this->slots->nearest($eventType, null === $after ? null : self::moment($after));
+
+        $body = ['timeZone' => $eventType->getOwner()->getTimezone()->getName()];
+        if (null !== $slot) {
+            $body['slot'] = SlotView::of($slot);
+        }
+
+        return $this->json($body);
+    }
+
     #[Route('/calendars/{slug}/bookings', name: 'api_calendar_book', methods: ['POST'])]
     public function book(
         string $slug,
@@ -90,6 +107,16 @@ class PublicCalendarController extends AbstractController
             SlotCalculator::STEP_MINUTES,
             SlotProvider::HORIZON_DAYS,
         ));
+    }
+
+    /** Момент времени в формате RFC 3339, например 2026-12-14T07:00:00Z. */
+    private static function moment(string $value): \DateTimeImmutable
+    {
+        if (1 !== preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/i', $value)) {
+            throw new BadRequestHttpException('Параметр after должен быть в формате RFC 3339.');
+        }
+
+        return new \DateTimeImmutable($value);
     }
 
     private function owner(string $slug): User

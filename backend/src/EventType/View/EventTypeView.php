@@ -12,6 +12,7 @@ final readonly class EventTypeView
         public string $title,
         public string $description,
         public int $durationMinutes,
+        public bool $primary,
     ) {
     }
 
@@ -22,6 +23,7 @@ final readonly class EventTypeView
             $eventType->getTitle(),
             $eventType->getDescription(),
             $eventType->getDurationMinutes(),
+            $eventType->isPrimary(),
         );
     }
 }

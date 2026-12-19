@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 
 import { ApiFailure, asFailure, call } from '../api/call';
 import { type BookingConfirmation, createBooking, listEventTypes, listSlots, type Slot } from '../api/generated';
+import { BookingConfirmed } from '../components/BookingConfirmed';
 import { dateTime, day, time } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
@@ -71,20 +72,7 @@ export function SlotsPage() {
     }
   };
 
-  if (booking) {
-    return (
-      <>
-        <h1>{booking.guestName}, вы записаны</h1>
-        <p>
-          {booking.eventTypeTitle}: {dateTime(booking.startsAt, timeZone)}, {time(booking.startsAt, timeZone)}–
-          {time(booking.endsAt, timeZone)} ({timeZone}).
-        </p>
-        <p>
-          <Link to={`/book/${slug}`}>Записаться ещё раз</Link>
-        </p>
-      </>
-    );
-  }
+  if (booking) return <BookingConfirmed booking={booking} timeZone={timeZone} slug={slug} />;
 
   return (
     <>

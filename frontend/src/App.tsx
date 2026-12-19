@@ -1,22 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router';
 
 import { call } from './api/call';
-import { getDefaultCalendar, getMe, logout, type Me } from './api/generated';
-import { useLoad } from './lib/useLoad';
+import { getMe, logout, type Me } from './api/generated';
 import { EventTypesPage } from './pages/EventTypesPage';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { OwnerAvailabilityPage } from './pages/OwnerAvailabilityPage';
 import { OwnerBookingsPage } from './pages/OwnerBookingsPage';
 import { OwnerEventTypesPage } from './pages/OwnerEventTypesPage';
+import { QuickBookingPage } from './pages/QuickBookingPage';
 import { SlotsPage } from './pages/SlotsPage';
-
-function Home() {
-  const { data, error } = useLoad(useCallback(() => call(getDefaultCalendar()), []));
-
-  if (error) return <p className="flash flash-error">{error.message}</p>;
-  return data ? <Navigate to={`/book/${data.slug}`} replace /> : <p>Загрузка…</p>;
-}
 
 export function App() {
   // undefined — ещё не знаем, вошёл ли владелец; null — не вошёл.
@@ -61,7 +55,8 @@ export function App() {
       </header>
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/quick-booking" element={<QuickBookingPage />} />
           <Route path="/book/:slug" element={<EventTypesPage />} />
           <Route path="/book/:slug/:eventTypeId" element={<SlotsPage />} />
           <Route path="/login" element={<LoginPage me={me ?? null} onLogin={setMe} />} />

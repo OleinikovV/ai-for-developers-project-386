@@ -3,6 +3,7 @@
 namespace App\Shared\Http;
 
 use App\Booking\Exception\SlotUnavailableException;
+use App\EventType\Exception\PrimaryEventTypeException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -34,6 +35,12 @@ final class ApiExceptionListener
 
         if ($exception instanceof SlotUnavailableException) {
             $event->setResponse(ApiError::response(409, 'slot_unavailable', $exception->getMessage()));
+
+            return;
+        }
+
+        if ($exception instanceof PrimaryEventTypeException) {
+            $event->setResponse(ApiError::response(409, $exception->errorCode, $exception->getMessage()));
 
             return;
         }

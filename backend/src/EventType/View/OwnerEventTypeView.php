@@ -13,6 +13,7 @@ final readonly class OwnerEventTypeView
         public string $description,
         public int $durationMinutes,
         public bool $active,
+        public bool $primary,
     ) {
     }
 
@@ -24,6 +25,7 @@ final readonly class OwnerEventTypeView
             $eventType->getDescription(),
             $eventType->getDurationMinutes(),
             $eventType->isActive(),
+            $eventType->isPrimary(),
         );
     }
 }

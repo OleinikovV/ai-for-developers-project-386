@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateAvailabilityRuleData, CreateAvailabilityRuleErrors, CreateAvailabilityRuleResponses, CreateBookingData, CreateBookingErrors, CreateBookingResponses, CreateEventTypeData, CreateEventTypeErrors, CreateEventTypeResponses, DeleteAvailabilityRuleData, DeleteAvailabilityRuleErrors, DeleteAvailabilityRuleResponses, GetCalendarData, GetCalendarErrors, GetCalendarResponses, GetDefaultCalendarData, GetDefaultCalendarErrors, GetDefaultCalendarResponses, GetMeData, GetMeErrors, GetMeResponses, ListAvailabilityRulesData, ListAvailabilityRulesErrors, ListAvailabilityRulesResponses, ListEventTypesData, ListEventTypesErrors, ListEventTypesResponses, ListOwnerEventTypesData, ListOwnerEventTypesErrors, ListOwnerEventTypesResponses, ListSlotsData, ListSlotsErrors, ListSlotsResponses, ListUpcomingBookingsData, ListUpcomingBookingsErrors, ListUpcomingBookingsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, UpdateEventTypeData, UpdateEventTypeErrors, UpdateEventTypeResponses } from './types.gen';
+import type { CreateAvailabilityRuleData, CreateAvailabilityRuleErrors, CreateAvailabilityRuleResponses, CreateBookingData, CreateBookingErrors, CreateBookingResponses, CreateEventTypeData, CreateEventTypeErrors, CreateEventTypeResponses, DeleteAvailabilityRuleData, DeleteAvailabilityRuleErrors, DeleteAvailabilityRuleResponses, GetCalendarData, GetCalendarErrors, GetCalendarResponses, GetDefaultCalendarData, GetDefaultCalendarErrors, GetDefaultCalendarResponses, GetMeData, GetMeErrors, GetMeResponses, GetNearestSlotData, GetNearestSlotErrors, GetNearestSlotResponses, ListAvailabilityRulesData, ListAvailabilityRulesErrors, ListAvailabilityRulesResponses, ListEventTypesData, ListEventTypesErrors, ListEventTypesResponses, ListOwnerEventTypesData, ListOwnerEventTypesErrors, ListOwnerEventTypesResponses, ListSlotsData, ListSlotsErrors, ListSlotsResponses, ListUpcomingBookingsData, ListUpcomingBookingsErrors, ListUpcomingBookingsResponses, LoginData, LoginErrors, LoginResponses, LogoutData, LogoutResponses, MakeEventTypePrimaryData, MakeEventTypePrimaryErrors, MakeEventTypePrimaryResponses, UpdateEventTypeData, UpdateEventTypeErrors, UpdateEventTypeResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -52,6 +52,12 @@ export const createBooking = <ThrowOnError extends boolean = false>(options: Opt
 
 export const listEventTypes = <ThrowOnError extends boolean = false>(options: Options<ListEventTypesData, ThrowOnError>): RequestResult<ListEventTypesResponses, ListEventTypesErrors, ThrowOnError> => (options.client ?? client).get<ListEventTypesResponses, ListEventTypesErrors, ThrowOnError>({ url: '/api/calendars/{slug}/event-types', ...options });
 
+/**
+ * Ближайший свободный слот в окне записи, который начинается позже after
+ * (по умолчанию — позже текущего момента).
+ */
+export const getNearestSlot = <ThrowOnError extends boolean = false>(options: Options<GetNearestSlotData, ThrowOnError>): RequestResult<GetNearestSlotResponses, GetNearestSlotErrors, ThrowOnError> => (options.client ?? client).get<GetNearestSlotResponses, GetNearestSlotErrors, ThrowOnError>({ url: '/api/calendars/{slug}/event-types/{eventTypeId}/nearest-slot', ...options });
+
 export const listSlots = <ThrowOnError extends boolean = false>(options: Options<ListSlotsData, ThrowOnError>): RequestResult<ListSlotsResponses, ListSlotsErrors, ThrowOnError> => (options.client ?? client).get<ListSlotsResponses, ListSlotsErrors, ThrowOnError>({ url: '/api/calendars/{slug}/event-types/{eventTypeId}/slots', ...options });
 
 /**
@@ -88,6 +94,7 @@ export const createEventType = <ThrowOnError extends boolean = false>(options: O
 
 /**
  * Уже созданные встречи сохраняют своё время окончания.
+ * 409 primary_event_type_required — основной тип нельзя скрыть.
  */
 export const updateEventType = <ThrowOnError extends boolean = false>(options: Options<UpdateEventTypeData, ThrowOnError>): RequestResult<UpdateEventTypeResponses, UpdateEventTypeErrors, ThrowOnError> => (options.client ?? client).put<UpdateEventTypeResponses, UpdateEventTypeErrors, ThrowOnError>({
     url: '/api/owner/event-types/{id}',
@@ -97,3 +104,9 @@ export const updateEventType = <ThrowOnError extends boolean = false>(options: O
         ...options.headers
     }
 });
+
+/**
+ * Сделать тип встречи основным; отметка с прежнего основного снимается.
+ * 409 event_type_hidden — скрытый тип нельзя сделать основным.
+ */
+export const makeEventTypePrimary = <ThrowOnError extends boolean = false>(options: Options<MakeEventTypePrimaryData, ThrowOnError>): RequestResult<MakeEventTypePrimaryResponses, MakeEventTypePrimaryErrors, ThrowOnError> => (options.client ?? client).put<MakeEventTypePrimaryResponses, MakeEventTypePrimaryErrors, ThrowOnError>({ url: '/api/owner/event-types/{id}/primary', ...options });

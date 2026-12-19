@@ -5,6 +5,7 @@ import {
   createEventType,
   type EventTypeInput,
   listOwnerEventTypes,
+  makeEventTypePrimary,
   type OwnerEventType,
   updateEventType,
 } from '../api/generated';
@@ -47,6 +48,16 @@ export function OwnerEventTypesPage() {
     }
   };
 
+  const makePrimary = async (id: number) => {
+    setFailure(undefined);
+    try {
+      await call(makeEventTypePrimary({ path: { id } }));
+      reload();
+    } catch (reason) {
+      setFailure(asFailure(reason));
+    }
+  };
+
   const toggle = ({ id, title, description, durationMinutes, active }: OwnerEventType) =>
     save({ title, description, durationMinutes, active: !active }, id);
 
@@ -68,7 +79,9 @@ export function OwnerEventTypesPage() {
           <tbody>
             {data.map((type) => (
               <tr key={type.id}>
-                <td>{type.title}</td>
+                <td>
+                  {type.title} {type.primary && <span className="badge">Основной</span>}
+                </td>
                 <td>{type.durationMinutes}</td>
                 <td>{type.description}</td>
                 <td>{type.active ? 'виден' : 'скрыт'}</td>
@@ -76,9 +89,17 @@ export function OwnerEventTypesPage() {
                   <button type="button" className="link" onClick={() => setEditing(type)}>
                     Изменить
                   </button>
-                  <button type="button" className="link" onClick={() => toggle(type)}>
-                    {type.active ? 'Скрыть' : 'Показать'}
-                  </button>
+                  {/* Основной тип нельзя скрыть, пока основным не отмечен другой. */}
+                  {!type.primary && (
+                    <button type="button" className="link" onClick={() => toggle(type)}>
+                      {type.active ? 'Скрыть' : 'Показать'}
+                    </button>
+                  )}
+                  {type.active && !type.primary && (
+                    <button type="button" className="link" onClick={() => makePrimary(type.id)}>
+                      Сделать основным
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

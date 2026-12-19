@@ -61,6 +61,9 @@ model EventType {
 
   /** Длительность встречи и слота, минуты. */
   durationMinutes: int32;
+
+  /** Основной тип встречи: на него ведёт быстрая запись с главной страницы. */
+  primary: boolean;
 }
 
 /** Тип встречи в кабинете владельца. */
@@ -72,6 +75,12 @@ model OwnerEventType {
 
   /** Скрытые типы не показываются гостям. */
   active: boolean;
+
+  /**
+   * Основной тип встречи ровно один среди активных типов владельца:
+   * его нельзя скрыть, пока основным не отмечен другой тип.
+   */
+  primary: boolean;
 }
 
 model EventTypeInput {
@@ -94,6 +103,14 @@ model EventTypeInput {
 model Slot {
   startsAt: utcDateTime;
   endsAt: utcDateTime;
+}
+
+/** Ближайший свободный слот для быстрой записи. */
+model NearestSlot {
+  timeZone: string;
+
+  /** Нет, если в окне записи свободного времени не осталось. */
+  slot?: Slot;
 }
 
 model SlotDay {
@@ -240,6 +257,13 @@ model SlotUnavailable {
   @body body: ApiError;
 }
 
+/** Действие нарушает правило основного типа встречи. */
+@error
+model Conflict {
+  @statusCode statusCode: 409;
+  @body body: ApiError;
+}
+
 @error
 model ValidationFailed {
   @statusCode statusCode: 422;
@@ -273,6 +297,19 @@ interface PublicCalendar {
   @route("/event-types/{eventTypeId}/slots")
   @operationId("listSlots")
   slots(@path slug: string, @path eventTypeId: int32): SlotCalendar | NotFound;
+
+  /**
+   * Ближайший свободный слот в окне записи, который начинается позже after
+   * (по умолчанию — позже текущего момента).
+   */
+  @get
+  @route("/event-types/{eventTypeId}/nearest-slot")
+  @operationId("getNearestSlot")
+  nearestSlot(
+    @path slug: string,
+    @path eventTypeId: int32,
+    @query after?: utcDateTime,
+  ): NearestSlot | BadRequest | NotFound;
 
   /** Запись на свободный слот. 409 — время занято, закрыто или уже недоступно. */
   @post
@@ -338,7 +375,10 @@ interface Owner {
     | Unauthorized
     | ValidationFailed;
 
-  /** Уже созданные встречи сохраняют своё время окончания. */
+  /**
+   * Уже созданные встречи сохраняют своё время окончания.
+   * 409 primary_event_type_required — основной тип нельзя скрыть.
+   */
   @put
   @route("/event-types/{id}")
   @operationId("updateEventType")
@@ -347,7 +387,17 @@ interface Owner {
     | BadRequest
     | Unauthorized
     | NotFound
+    | Conflict
     | ValidationFailed;
+
+  /**
+   * Сделать тип встречи основным; отметка с прежнего основного снимается.
+   * 409 event_type_hidden — скрытый тип нельзя сделать основным.
+   */
+  @put
+  @route("/event-types/{id}/primary")
+  @operationId("makeEventTypePrimary")
+  makePrimary(@path id: int32): OwnerEventType | Unauthorized | NotFound | Conflict;
 
   /** Системные правила и правила владельца. */
   @get

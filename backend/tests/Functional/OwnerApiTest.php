@@ -52,6 +52,9 @@ final class OwnerApiTest extends ApiTestCase
         $created = $this->api('POST', '/api/owner/event-types', $input, 201);
         self::assertTrue($created['active']);
 
+        // Основной тип скрыть нельзя, поэтому сначала основным становится другой.
+        $this->api('PUT', '/api/owner/event-types/'.$this->long->getId().'/primary');
+
         $this->api('PUT', '/api/owner/event-types/'.$this->short->getId(), [
             'title' => 'Короткий', 'description' => 'Теперь 45 минут', 'durationMinutes' => 45, 'active' => false,
         ]);

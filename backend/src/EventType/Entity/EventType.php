@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity(repositoryClass: EventTypeRepository::class)]
 #[ORM\Table(name: 'event_type')]
+#[ORM\UniqueConstraint(name: 'uniq_event_type_primary', columns: ['owner_id'], options: ['where' => 'is_primary'])]
 class EventType
 {
     #[ORM\Id]
@@ -22,6 +23,10 @@ class EventType
     /** Отключённые типы не показываются гостям, но их встречи сохраняются. */
     #[ORM\Column]
     private bool $active = true;
+
+    /** Основной тип встречи владельца: ровно один, на него ведёт быстрая запись. */
+    #[ORM\Column(name: 'is_primary', options: ['default' => false])]
+    private bool $primary = false;
 
     public function __construct(
         #[ORM\ManyToOne]
@@ -47,6 +52,11 @@ class EventType
     public function setActive(bool $active): void
     {
         $this->active = $active;
+    }
+
+    public function setPrimary(bool $primary): void
+    {
+        $this->primary = $primary;
     }
 
     public function getId(): ?int
@@ -77,5 +87,10 @@ class EventType
     public function isActive(): bool
     {
         return $this->active;
+    }
+
+    public function isPrimary(): bool
+    {
+        return $this->primary;
     }
 }

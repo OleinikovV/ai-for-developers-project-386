@@ -140,7 +140,7 @@ abstract class ApiTestCase extends WebTestCase
     {
         $router = static::getContainer()->get(RouterInterface::class);
         $router->getContext()->setMethod($method);
-        $route = $router->getRouteCollection()->get($router->match($path)['_route']);
+        $route = $router->getRouteCollection()->get($router->match((string) parse_url($path, \PHP_URL_PATH))['_route']);
         self::assertNotNull($route);
 
         $factory = new Psr17Factory();

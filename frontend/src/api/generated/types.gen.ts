@@ -110,6 +110,10 @@ export type EventType = {
      * Длительность встречи и слота, минуты.
      */
     durationMinutes: number;
+    /**
+     * Основной тип встречи: на него ведёт быстрая запись с главной страницы.
+     */
+    primary: boolean;
     [key: string]: unknown;
 };
 
@@ -138,6 +142,18 @@ export type Me = {
     [key: string]: unknown;
 };
 
+/**
+ * Ближайший свободный слот для быстрой записи.
+ */
+export type NearestSlot = {
+    timeZone: string;
+    /**
+     * Нет, если в окне записи свободного времени не осталось.
+     */
+    slot?: Slot;
+    [key: string]: unknown;
+};
+
 export type OwnerBooking = {
     id: number;
     eventTypeTitle: string;
@@ -160,6 +176,11 @@ export type OwnerEventType = {
      * Скрытые типы не показываются гостям.
      */
     active: boolean;
+    /**
+     * Основной тип встречи ровно один среди активных типов владельца:
+     * его нельзя скрыть, пока основным не отмечен другой тип.
+     */
+    primary: boolean;
     [key: string]: unknown;
 };
 
@@ -387,6 +408,40 @@ export type ListEventTypesResponses = {
 
 export type ListEventTypesResponse = ListEventTypesResponses[keyof ListEventTypesResponses];
 
+export type GetNearestSlotData = {
+    body?: never;
+    path: {
+        slug: string;
+        eventTypeId: number;
+    };
+    query?: {
+        after?: string;
+    };
+    url: '/api/calendars/{slug}/event-types/{eventTypeId}/nearest-slot';
+};
+
+export type GetNearestSlotErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: ApiError;
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ApiError;
+};
+
+export type GetNearestSlotError = GetNearestSlotErrors[keyof GetNearestSlotErrors];
+
+export type GetNearestSlotResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: NearestSlot;
+};
+
+export type GetNearestSlotResponse = GetNearestSlotResponses[keyof GetNearestSlotResponses];
+
 export type ListSlotsData = {
     body?: never;
     path: {
@@ -610,6 +665,10 @@ export type UpdateEventTypeErrors = {
      */
     404: ApiError;
     /**
+     * Действие нарушает правило основного типа встречи.
+     */
+    409: ApiError;
+    /**
      * Client error
      */
     422: ApiError;
@@ -625,3 +684,38 @@ export type UpdateEventTypeResponses = {
 };
 
 export type UpdateEventTypeResponse = UpdateEventTypeResponses[keyof UpdateEventTypeResponses];
+
+export type MakeEventTypePrimaryData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/owner/event-types/{id}/primary';
+};
+
+export type MakeEventTypePrimaryErrors = {
+    /**
+     * Access is unauthorized.
+     */
+    401: ApiError;
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ApiError;
+    /**
+     * Действие нарушает правило основного типа встречи.
+     */
+    409: ApiError;
+};
+
+export type MakeEventTypePrimaryError = MakeEventTypePrimaryErrors[keyof MakeEventTypePrimaryErrors];
+
+export type MakeEventTypePrimaryResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: OwnerEventType;
+};
+
+export type MakeEventTypePrimaryResponse = MakeEventTypePrimaryResponses[keyof MakeEventTypePrimaryResponses];

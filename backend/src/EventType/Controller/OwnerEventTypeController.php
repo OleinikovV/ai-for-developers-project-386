@@ -45,6 +45,15 @@ class OwnerEventTypeController extends AbstractController
         return $this->json(OwnerEventTypeView::of($eventType));
     }
 
+    #[Route('/{id}/primary', name: 'api_owner_event_types_primary', requirements: ['id' => '\d{1,9}'], methods: ['PUT'])]
+    public function makePrimary(int $id, #[CurrentUser] User $user): JsonResponse
+    {
+        $eventType = $this->find($id, $user);
+        $this->manager->makePrimary($eventType);
+
+        return $this->json(OwnerEventTypeView::of($eventType));
+    }
+
     private function find(int $id, User $owner): EventType
     {
         return $this->eventTypes->findOneBy(['id' => $id, 'owner' => $owner]) ?? throw $this->createNotFoundException();
