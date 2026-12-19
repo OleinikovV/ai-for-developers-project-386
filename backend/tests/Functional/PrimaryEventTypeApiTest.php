@@ -36,7 +36,7 @@ final class PrimaryEventTypeApiTest extends ApiTestCase
     {
         $this->loginAsOwner();
 
-        $long = $this->api('PUT', sprintf('/api/owner/event-types/%d/primary', $this->long->getId()));
+        $long = $this->api('PUT', '/api/owner/event-types/'.$this->long->getId().'/primary');
 
         self::assertTrue($long['primary']);
         self::assertSame([false, true], array_column($this->api('GET', '/api/owner/event-types'), 'primary'));
@@ -61,7 +61,7 @@ final class PrimaryEventTypeApiTest extends ApiTestCase
             'title' => 'Длинный', 'description' => 'Час', 'durationMinutes' => 60, 'active' => false,
         ]);
 
-        $error = $this->api('PUT', sprintf('/api/owner/event-types/%d/primary', $this->long->getId()), expectedStatus: 409);
+        $error = $this->api('PUT', '/api/owner/event-types/'.$this->long->getId().'/primary', expectedStatus: 409);
 
         self::assertSame('event_type_hidden', $error['code']);
         $this->api('PUT', '/api/owner/event-types/999/primary', expectedStatus: 404);

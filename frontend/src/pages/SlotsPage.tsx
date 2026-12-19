@@ -4,7 +4,8 @@ import { Link, useParams } from 'react-router';
 import { ApiFailure, asFailure, call } from '../api/call';
 import { type BookingConfirmation, createBooking, listEventTypes, listSlots, type Slot } from '../api/generated';
 import { BookingConfirmed } from '../components/BookingConfirmed';
-import { dateTime, day, time } from '../lib/format';
+import { GuestFields, guestFrom } from '../components/GuestFields';
+import { day, time, timeRange } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
 /** Выбор дня и времени, затем имя и почта гостя. */
@@ -53,8 +54,7 @@ export function SlotsPage() {
           body: {
             eventTypeId: id,
             startsAt: slot.startsAt,
-            guestName: String(form.get('guestName')),
-            guestEmail: String(form.get('guestEmail')),
+            ...guestFrom(form),
           },
         }),
       );
@@ -131,18 +131,9 @@ export function SlotsPage() {
       {slot && (
         <form onSubmit={submit}>
           <h2>
-            {dateTime(slot.startsAt, timeZone)}, {time(slot.startsAt, timeZone)}–{time(slot.endsAt, timeZone)}
+            {timeRange(slot.startsAt, slot.endsAt, timeZone)}
           </h2>
-          <label>
-            Ваше имя
-            <input name="guestName" autoComplete="name" maxLength={120} required />
-          </label>
-          {fields.guestName && <p className="field-error">{fields.guestName}</p>}
-          <label>
-            Почта
-            <input name="guestEmail" type="email" autoComplete="email" maxLength={180} required />
-          </label>
-          {fields.guestEmail && <p className="field-error">{fields.guestEmail}</p>}
+          <GuestFields errors={fields} />
           <button type="submit" disabled={sending}>
             Записаться
           </button>

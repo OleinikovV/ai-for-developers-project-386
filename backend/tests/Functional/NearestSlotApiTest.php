@@ -41,21 +41,20 @@ final class NearestSlotApiTest extends ApiTestCase
 
     public function testInvalidAfterAndHiddenTypeAreRejected(): void
     {
-        $url = sprintf('/api/calendars/owner/event-types/%d/nearest-slot', $this->short->getId());
-        self::assertSame('bad_request', $this->api('GET', $url.'?after=вчера', expectedStatus: 400)['code']);
+        self::assertSame('bad_request', $this->nearest($this->short, 'вчера', 400)['code']);
 
         $this->reload($this->long)->setActive(false);
         $this->entityManager()->flush();
-        $this->api('GET', sprintf('/api/calendars/owner/event-types/%d/nearest-slot', $this->long->getId()), expectedStatus: 404);
+        $this->nearest($this->long, expectedStatus: 404);
     }
 
     /**
      * @return array<mixed>
      */
-    private function nearest(EventType $type, ?string $after = null): array
+    private function nearest(EventType $type, ?string $after = null, int $expectedStatus = 200): array
     {
         $url = sprintf('/api/calendars/owner/event-types/%d/nearest-slot', $type->getId());
 
-        return $this->api('GET', null === $after ? $url : $url.'?'.http_build_query(['after' => $after]));
+        return $this->api('GET', null === $after ? $url : $url.'?'.http_build_query(['after' => $after]), expectedStatus: $expectedStatus);
     }
 }

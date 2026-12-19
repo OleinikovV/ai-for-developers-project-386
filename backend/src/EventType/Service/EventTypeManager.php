@@ -54,7 +54,7 @@ final class EventTypeManager
     public function makePrimary(EventType $eventType): void
     {
         if (!$eventType->isActive()) {
-            throw PrimaryEventTypeException::hidden();
+            throw PrimaryEventTypeException::cannotMakeHiddenPrimary();
         }
 
         // Уникальный индекс проверяется сразу, поэтому сначала снимаем прежнюю отметку.

@@ -12,7 +12,8 @@ import {
   type Slot,
 } from '../api/generated';
 import { BookingConfirmed } from '../components/BookingConfirmed';
-import { dateTime, time } from '../lib/format';
+import { GuestFields, guestFrom } from '../components/GuestFields';
+import { timeRange } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
 /**
@@ -60,7 +61,7 @@ export function QuickBookingPage() {
   }
 
   const fields = failure?.fieldErrors() ?? {};
-  const when = (s: Slot) => `${dateTime(s.startsAt, timeZone)}, ${time(s.startsAt, timeZone)}–${time(s.endsAt, timeZone)}`;
+  const when = (s: Slot) => timeRange(s.startsAt, s.endsAt, timeZone);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -77,8 +78,7 @@ export function QuickBookingPage() {
             body: {
               eventTypeId: eventType.id,
               startsAt: slot.startsAt,
-              guestName: String(form.get('guestName')),
-              guestEmail: String(form.get('guestEmail')),
+              ...guestFrom(form),
             },
           }),
         ),
@@ -127,16 +127,7 @@ export function QuickBookingPage() {
         <form onSubmit={submit}>
           <h2>{when(slot)}</h2>
           <p className="muted">Время указано по часовому поясу {timeZone}.</p>
-          <label>
-            Ваше имя
-            <input name="guestName" autoComplete="name" maxLength={120} required />
-          </label>
-          {fields.guestName && <p className="field-error">{fields.guestName}</p>}
-          <label>
-            Почта
-            <input name="guestEmail" type="email" autoComplete="email" maxLength={180} required />
-          </label>
-          {fields.guestEmail && <p className="field-error">{fields.guestEmail}</p>}
+          <GuestFields errors={fields} />
           <button type="submit" disabled={sending}>
             Записаться
           </button>
