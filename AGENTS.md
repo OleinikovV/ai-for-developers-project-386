@@ -57,3 +57,5 @@ ci: run project checks on every push
 ```
 
 Основные типы: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`. Для обратно несовместимых изменений добавить `!` после типа или scope и пояснение `BREAKING CHANGE:` в теле коммита.
+
+Коммит ссылается на тикет — GitHub issue этого репозитория. Номер указывать в подвале сообщения: `Refs #2`, а если коммит завершает тикет — `Closes #2`.
