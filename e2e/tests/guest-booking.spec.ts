@@ -1,6 +1,6 @@
 // Сквозной сценарий гостя в браузере против запущенного приложения и настоящей базы:
 // тип встречи → календарь → слот → запись → подтверждение, затем отказ при пересечении
-// через другой тип встречи. Ответы API не подменяются.
+// через другой тип встречи и повторная запись на тот же слот того же типа. Ответы API не подменяются.
 //
 // Записи отменить нельзя, поэтому тест оставляет одну встречу на запуск. Чтобы не мешать
 // `make race` (он берёт самый ранний слот), тест занимает самый поздний свободный слот окна записи.
@@ -37,7 +37,7 @@ async function pickSlots(request: APIRequestContext, slug: string) {
   throw new Error('В окне записи нет свободной пары слотов для проверки.');
 }
 
-test('гость записывается, а пересекающаяся запись через другой тип встречи отклоняется', async ({
+test('гость записывается, а пересекающаяся запись и запись на тот же слот отклоняются', async ({
   browser,
   page,
   request,
@@ -53,8 +53,14 @@ test('гость записывается, а пересекающаяся за�
   await other.getByRole('list', { name: 'Дни для записи' }).getByRole('button').nth(picked.day).click();
   await other.locator('.slots button').nth(picked.long).click();
 
+  // Гость 3 заранее открывает тот же «Короткий звонок» и тот же слот.
+  const same = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
+  await same.goto(`/book/${slug}`);
+  await same.getByRole('link', { name: /Короткий звонок/ }).click();
+  await same.getByRole('list', { name: 'Дни для записи' }).getByRole('button').nth(picked.day).click();
+  await same.locator('.slots button').nth(picked.short).click();
+
   // Гость 1: тип встречи → календарь → свободный слот → запись → подтверждение.
-  await page.goto('/');
   await page.goto(`/book/${slug}`);
   await page.getByRole('link', { name: /Короткий звонок/ }).click();
   await page.getByRole('list', { name: 'Дни для записи' }).getByRole('button').nth(picked.day).click();
@@ -71,4 +77,11 @@ test('гость записывается, а пересекающаяся за�
   await other.getByRole('button', { name: 'Записаться' }).click();
   await expect(other.getByRole('alert')).toHaveText('Это время уже занято или недоступно. Выберите другое.');
   await expect(other.getByRole('heading', { name: /вы записаны/ })).toHaveCount(0);
+
+  // Гость 3 пытается занять тот же слот того же типа: то же понятное сообщение, новых записей нет.
+  await same.getByLabel('Ваше имя').fill(`Дубль ${run}`);
+  await same.getByLabel('Почта').fill(`same${run}@example.com`);
+  await same.getByRole('button', { name: 'Записаться' }).click();
+  await expect(same.getByRole('alert')).toHaveText('Это время уже занято или недоступно. Выберите другое.');
+  await expect(same.getByRole('heading', { name: /вы записаны/ })).toHaveCount(0);
 });
