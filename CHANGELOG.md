@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/OleinikovV/ai-for-developers-project-386/compare/v0.1.0...v0.2.0) (2026-12-20)
+
+
+### Features
+
+* **deploy:** production Docker image and Render MCP config ([#15](https://github.com/OleinikovV/ai-for-developers-project-386/issues/15)) ([e0d242b](https://github.com/OleinikovV/ai-for-developers-project-386/commit/e0d242bc958742c0664d7b6ce40e6375eea799e8)), refs [#14](https://github.com/OleinikovV/ai-for-developers-project-386/issues/14)
+
 ## 0.1.0 (2026-12-20)
 
 
