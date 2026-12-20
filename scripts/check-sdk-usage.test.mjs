@@ -46,3 +46,17 @@ test('внутри src/api (SDK и обёртка) обращения разре
   });
   assert.deepEqual(findViolations(root), []);
 });
+
+test('полный адрес http://host/api/..., шаблон с ${base}/api/ и fetch с переводом строки — нарушения', () => {
+  const root = frontend({
+    'a.ts': "const u = 'http://localhost:8080/api/calendar';\n",
+    'b.ts': 'const u = `${base}/api/calendar`;\n',
+    'c.ts': 'const r = await fetch\n  (url);\n',
+  });
+  assert.deepEqual(findViolations(root).map((v) => v.file).sort(), ['a.ts', 'b.ts', 'c.ts']);
+});
+
+test('слова с api в середине пути и обычный текст не считаются нарушением', () => {
+  const root = frontend({ 'a.ts': "const s = 'rapid/api-docs';\nconst t = 'therapist';\n" });
+  assert.deepEqual(findViolations(root), []);
+});

@@ -12,7 +12,7 @@ const FORBIDDEN = [
   { pattern: /\bfetch\s*\(/, what: 'прямой вызов fetch' },
   { pattern: /\bXMLHttpRequest\b/, what: 'XMLHttpRequest' },
   { pattern: /\baxios\b/, what: 'axios' },
-  { pattern: /['"`]\/api(\/|['"`])/, what: 'строка с адресом /api/...' },
+  { pattern: /['"`](?:https?:\/\/[^'"`\s/]+|\$\{[^}]*\})?\/api(\/|['"`])/, what: 'строка с адресом /api/...' },
 ];
 
 function* sourceFiles(root, dir = root) {
@@ -31,13 +31,16 @@ function* sourceFiles(root, dir = root) {
 export function findViolations(root) {
   const violations = [];
   for (const { path, rel } of sourceFiles(root)) {
-    readFileSync(path, 'utf8')
-      .split('\n')
-      .forEach((text, index) => {
-        for (const { pattern, what } of FORBIDDEN) {
-          if (pattern.test(text)) violations.push({ file: rel, line: index + 1, what });
+    const text = readFileSync(path, 'utf8');
+    for (const { pattern, what } of FORBIDDEN) {
+      // По всему тексту, а не построчно: `fetch` и `(` могут быть на разных строках.
+      for (const match of text.matchAll(new RegExp(pattern, 'g'))) {
+        const line = text.slice(0, match.index).split('\n').length;
+        if (!violations.some((v) => v.file === rel && v.line === line && v.what === what)) {
+          violations.push({ file: rel, line, what });
         }
-      });
+      }
+    }
   }
   return violations;
 }
