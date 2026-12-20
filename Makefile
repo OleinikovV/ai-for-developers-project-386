@@ -3,7 +3,7 @@ PHP = docker compose run --rm app
 NODE = docker compose run --rm --no-deps web
 GENERATED = contract/openapi.yaml frontend/src/api/generated
 
-.PHONY: up down logs generate check-generated check test lint fix race reset
+.PHONY: up down logs generate check-generated check test lint e2e fix race reset
 
 up: ## Запустить проект: http://localhost:8080
 	docker compose up --build
@@ -26,7 +26,7 @@ check-generated: ## После make generate: упасть, если резул�
 		exit 1; \
 	fi
 
-check: test lint ## Все обязательные проверки локально и в CI
+check: test lint e2e ## Все обязательные проверки локально и в CI
 
 test:
 	$(PHP) sh -c 'composer install -q \
@@ -44,6 +44,10 @@ lint: ## Статический анализ, стиль и проверка т�
 		&& bin/console doctrine:schema:validate --env=test'
 	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run typecheck -w frontend \
 		&& node --test scripts/ && node scripts/check-sdk-usage.mjs'
+
+e2e: ## Браузерный сценарий гостя (Playwright) против запущенного проекта; поднимает его сам
+	docker compose up --build --wait -d web
+	docker compose run --rm e2e
 
 fix:
 	$(PHP) vendor/bin/php-cs-fixer fix
