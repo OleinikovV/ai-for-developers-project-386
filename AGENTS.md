@@ -17,12 +17,13 @@ make test      # PHPUnit, миграции тестовой БД и сборка
 make lint      # PHPStan, PHP CS Fixer, Doctrine schema и TypeScript
 make fix       # Автоисправить стиль PHP
 make generate  # Обновить OpenAPI и клиентский SDK из TypeSpec
+make check-generated # После generate: совпадает ли результат с коммитом
 make race      # Проверить 20 конкурентных записей на запущенном проекте
 make down      # Остановить проект
 make logs      # Смотреть логи
 ```
 
-Перед завершением изменений запускать `make check`; при изменении логики записи — также `make race`. GitHub Actions выполняет те же команды на каждый `push`.
+Перед завершением изменений запускать `make check`; при изменении логики записи — также `make race`. GitHub Actions выполняет те же команды на каждый `push`, а перед ними — `make generate` и `make check-generated`: прогон падает, если сгенерированное расходится с закоммиченным.
 
 `make race` оставляет одну запись в локальной базе. `make reset` безвозвратно удаляет данные PostgreSQL: не запускать без явного разрешения пользователя.
 

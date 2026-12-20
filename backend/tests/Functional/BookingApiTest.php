@@ -18,6 +18,38 @@ final class BookingApiTest extends ApiTestCase
         self::assertSame(['Короткий', 'Длинный'], array_column($this->api('GET', '/api/calendars/owner/event-types'), 'title'));
     }
 
+    /** Каждый следующий шаг берёт данные из ответа предыдущего, как это делает фронтенд. */
+    public function testGuestGoesFromEventTypesToConfirmationWithoutLogin(): void
+    {
+        $slug = $this->api('GET', '/api/calendar')['slug'];
+        [$eventType] = $this->api('GET', "/api/calendars/{$slug}/event-types");
+        $slotsUrl = "/api/calendars/{$slug}/event-types/{$eventType['id']}/slots";
+
+        $slot = $this->api('GET', $slotsUrl)['days'][0]['slots'][0];
+        $confirmation = $this->api('POST', "/api/calendars/{$slug}/bookings", [
+            'eventTypeId' => $eventType['id'],
+            'startsAt' => $slot['startsAt'],
+            'guestName' => 'Анна',
+            'guestEmail' => 'anna@example.com',
+        ], 201);
+
+        self::assertSame('Короткий', $confirmation['eventTypeTitle']);
+        self::assertSame('Анна', $confirmation['guestName']);
+        self::assertSame($slot['startsAt'], $confirmation['startsAt']);
+        self::assertSame('2026-12-14T06:30:00+00:00', $confirmation['endsAt']);
+        self::assertNotContains(
+            $slot['startsAt'],
+            array_column($this->api('GET', $slotsUrl)['days'][0]['slots'], 'startsAt'),
+        );
+    }
+
+    public function testBookingWithMalformedJsonIsRejected(): void
+    {
+        $error = $this->api('POST', '/api/calendars/owner/bookings', '{"eventTypeId":', 400);
+
+        self::assertSame('bad_request', $error['code']);
+    }
+
     public function testBookedTimeIsClosedForAllEventTypes(): void
     {
         $confirmation = $this->book($this->long, '2026-12-14 10:00');
