@@ -14,7 +14,7 @@
 make up        # Запустить проект: http://localhost:8080
 make check     # Все обязательные проверки: test + lint
 make test      # PHPUnit, миграции тестовой БД и сборка frontend
-make lint      # PHPStan, PHP CS Fixer, Doctrine schema и TypeScript
+make lint      # PHPStan, PHP CS Fixer, Doctrine schema, TypeScript и проверка SDK во frontend
 make fix       # Автоисправить стиль PHP
 make generate  # Обновить OpenAPI и клиентский SDK из TypeSpec
 make check-generated # После generate: совпадает ли результат с коммитом

@@ -42,7 +42,8 @@ lint: ## Статический анализ, стиль и проверка т�
 		&& vendor/bin/phpstan analyse --no-progress \
 		&& vendor/bin/php-cs-fixer fix --dry-run --diff \
 		&& bin/console doctrine:schema:validate --env=test'
-	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run typecheck -w frontend'
+	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run typecheck -w frontend \
+		&& node --test scripts/ && node scripts/check-sdk-usage.mjs'
 
 fix:
 	$(PHP) vendor/bin/php-cs-fixer fix
