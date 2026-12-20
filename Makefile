@@ -33,7 +33,7 @@ test:
 		&& bin/console doctrine:database:create --env=test --if-not-exists \
 		&& bin/console doctrine:migrations:migrate --env=test --no-interaction -q \
 		&& bin/phpunit'
-	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run build -w frontend'
+	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm test -w frontend && npm run build -w frontend'
 
 lint: ## Статический анализ, стиль и проверка типов
 	$(PHP) sh -c 'composer install -q && bin/console cache:warmup -q \
@@ -42,7 +42,8 @@ lint: ## Статический анализ, стиль и проверка т�
 		&& vendor/bin/phpstan analyse --no-progress \
 		&& vendor/bin/php-cs-fixer fix --dry-run --diff \
 		&& bin/console doctrine:schema:validate --env=test'
-	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run typecheck -w frontend'
+	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run typecheck -w frontend \
+		&& node --test scripts/ && node scripts/check-sdk-usage.mjs'
 
 e2e: ## Браузерный сценарий гостя (Playwright) против запущенного проекта; поднимает его сам
 	docker compose up --build --wait -d web

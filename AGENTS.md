@@ -14,7 +14,7 @@
 make up        # Запустить проект: http://localhost:8080
 make check     # Все обязательные проверки: test + lint + e2e
 make test      # PHPUnit, миграции тестовой БД и сборка frontend
-make lint      # PHPStan, PHP CS Fixer, Doctrine schema и TypeScript
+make lint      # PHPStan, PHP CS Fixer, Doctrine schema, TypeScript и проверка SDK во frontend
 make e2e       # Браузерный сценарий гостя (Playwright); сам поднимает проект
 make fix       # Автоисправить стиль PHP
 make generate  # Обновить OpenAPI и клиентский SDK из TypeSpec
