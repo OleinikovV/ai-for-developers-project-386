@@ -21,3 +21,25 @@
 - **«опубликовать в трекер» (publish to the issue tracker)** — создать GitHub issue, только с согласия пользователя.
 
 Pull request не считаются запросами на доработку.
+
+## Wayfinding operations
+
+Как скил `wayfinder` ведёт карту в GitHub Issues. Карта и тикеты — обычные issues этого репозитория; подзадачи и блокировки — встроенные связи GitHub, они видны в интерфейсе issue. Нужна версия `gh` с флагами `--parent`, `--add-blocked-by` и полями `parent`, `blockedBy` в `--json` (проверено на 2.108); если `gh issue create --help` их не показывает — обновить `gh`.
+
+- **Метки** (один раз на репозиторий): `gh label create "wayfinder:map" --force`, затем так же `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`. Других меток карта и тикеты не получают.
+- **Создать карту**: `gh issue create --title "..." --label "wayfinder:map" --body-file <файл>`.
+- **Создать тикет**: `gh issue create --title "..." --label "wayfinder:<тип>" --parent <карта> --body-file <файл>`.
+- **Связать блокировки** — вторым проходом, когда у всех тикетов уже есть номера: `gh issue edit <тикет> --add-blocked-by <номер>,<номер>`. Убрать связь: `--remove-blocked-by`.
+- **Занять тикет** — до любой работы: `gh issue edit <тикет> --add-assignee "@me"`.
+- **Фронтир** — открытые, не занятые тикеты карты, у которых все блокирующие закрыты, по порядку номеров:
+
+  ```bash
+  gh issue list --state open --limit 200 --json number,title,labels,assignees,parent,blockedBy \
+    --jq '[.[] | select(.parent.number == <карта> and (.assignees | length) == 0 and all(.blockedBy.nodes[]; .state == "CLOSED")) | {number, title, type: ([.labels[].name | select(startswith("wayfinder:"))] | first)}] | sort_by(.number)'
+  ```
+
+- **Все тикеты карты**: `gh issue view <карта> --json subIssues --jq '.subIssues.nodes[] | {number, title, state}'`.
+- **Записать решение**: `gh issue comment <тикет> --body-file <файл>`, затем `gh issue close <тикет>`, затем обновить раздел «Decisions so far» в теле карты: `gh issue edit <карта> --body-file <файл>` (сначала прочитать текущее тело через `gh issue view <карта> --json body --jq .body` — карту могут менять параллельные сессии).
+- **Вне области**: короткое объяснение комментарием, `gh issue close <тикет> --reason "not planned"`, строка в разделе «Out of scope» карты.
+
+В тексте для человека называть карту и тикеты по заголовку со ссылкой, а не голым `#номер`.
