@@ -174,10 +174,10 @@ make check
 
 Версию и список изменений собирает [release-please](https://github.com/googleapis/release-please) из сообщений коммитов ([Conventional Commits](https://www.conventionalcommits.org/ru/)) в `master`. Настройки — в [release-please-config.json](release-please-config.json), workflow — в [release-please.yml](.github/workflows/release-please.yml).
 
-1. После `push` в `master` с коммитами `feat`, `fix` или с несовместимыми изменениями открывается release-PR: в нём новая версия в `version.txt` и записи в `CHANGELOG.md`. Следующие коммиты обновляют этот же PR.
+1. После `push` в `master` с коммитами `feat`, `fix`, `perf`, `revert` или с несовместимыми изменениями открывается release-PR: в нём новая версия в `version.txt` и записи в `CHANGELOG.md`. Следующие коммиты обновляют этот же PR.
 2. Чтобы выпустить релиз, влейте release-PR. release-please поставит тег `vX.Y.Z` и создаст релиз на GitHub.
 
-Первая версия — `0.1.0`. До `1.0.0` `fix` поднимает patch, `feat` и несовместимые изменения — minor. `CHANGELOG.md`, `version.txt` и `.release-please-manifest.json` вручную не редактируются.
+Первая версия — `0.1.0`. До `1.0.0` `fix`, `perf` и `revert` поднимают patch, `feat` и несовместимые изменения — minor. `CHANGELOG.md`, `version.txt` и `.release-please-manifest.json` вручную не редактируются.
 
 Владельцу репозитория до первого запуска нужно одно из двух:
 
