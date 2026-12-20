@@ -1,8 +1,9 @@
 # Все команды выполняются в Docker: PHP и Node на машине не нужны.
 PHP = docker compose run --rm app
 NODE = docker compose run --rm --no-deps web
+GENERATED = contract/openapi.yaml frontend/src/api/generated
 
-.PHONY: up down logs generate check test lint fix race reset
+.PHONY: up down logs generate check-generated check test lint fix race reset
 
 up: ## Запустить проект: http://localhost:8080
 	docker compose up --build
@@ -15,6 +16,15 @@ logs:
 
 generate: ## OpenAPI из TypeSpec и клиент фронтенда из OpenAPI
 	$(NODE) sh -c 'npm ci --no-audit --no-fund && npm run generate'
+
+check-generated: ## После make generate: упасть, если результат расходится с коммитом
+	@changes="$$(git status --porcelain --untracked-files=all --ignored -- $(GENERATED))" || exit 1; \
+	if [ -n "$$changes" ]; then \
+		echo 'Сгенерированные файлы расходятся с закоммиченными. Выполните make generate и закоммитьте результат:'; \
+		echo "$$changes"; \
+		git --no-pager diff HEAD -- $(GENERATED); \
+		exit 1; \
+	fi
 
 check: test lint ## Все обязательные проверки локально и в CI
 
