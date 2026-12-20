@@ -28,6 +28,37 @@ final class OwnerApiTest extends ApiTestCase
         $this->api('GET', '/api/auth/me', expectedStatus: 401);
     }
 
+    public function testLoginWithMalformedRequestIsRejected(): void
+    {
+        foreach (['{"email":', '{"email":"owner@example.com"}'] as $body) {
+            self::assertSame('bad_request', $this->api('POST', '/api/auth/login', $body, 400)['code']);
+        }
+    }
+
+    public function testMalformedJsonFromOwnerIsRejected(): void
+    {
+        $this->loginAsOwner();
+
+        foreach ([
+            ['POST', '/api/owner/event-types'],
+            ['PUT', '/api/owner/event-types/'.$this->short->getId()],
+            ['POST', '/api/owner/availability-rules'],
+        ] as [$method, $path]) {
+            self::assertSame('bad_request', $this->api($method, $path, '{"title":', 400)['code']);
+        }
+    }
+
+    public function testInvalidEventTypeUpdateIsRejected(): void
+    {
+        $this->loginAsOwner();
+
+        $error = $this->api('PUT', '/api/owner/event-types/'.$this->short->getId(), [
+            'title' => 'Короткий', 'description' => 'Семь минут', 'durationMinutes' => 7,
+        ], 422);
+
+        self::assertSame(['durationMinutes'], array_column($error['violations'], 'field'));
+    }
+
     public function testUpcomingBookingsOfAllTypesAreSorted(): void
     {
         $this->book($this->long, '2026-12-16 10:00');

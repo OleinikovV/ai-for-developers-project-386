@@ -80,17 +80,17 @@ abstract class ApiTestCase extends WebTestCase
     }
 
     /**
-     * @param array<string, mixed>|null $body
+     * @param array<string, mixed>|string|null $body строка уходит как есть, чтобы проверять неразбираемый JSON
      *
      * @return array<mixed>
      */
-    protected function api(string $method, string $path, ?array $body = null, int $expectedStatus = 200): array
+    protected function api(string $method, string $path, array|string|null $body = null, int $expectedStatus = 200): array
     {
         $this->client->request(
             $method,
             $path,
             server: null === $body ? [] : ['CONTENT_TYPE' => 'application/json'],
-            content: null === $body ? null : json_encode($body, \JSON_THROW_ON_ERROR),
+            content: \is_array($body) ? json_encode($body, \JSON_THROW_ON_ERROR) : $body,
         );
 
         $response = $this->client->getResponse();

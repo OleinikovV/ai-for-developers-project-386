@@ -35,12 +35,19 @@ final class BookingApiTest extends ApiTestCase
 
         self::assertSame('Короткий', $confirmation['eventTypeTitle']);
         self::assertSame('Анна', $confirmation['guestName']);
-        self::assertSame('2026-12-14T06:00:00+00:00', $confirmation['startsAt']);
+        self::assertSame($slot['startsAt'], $confirmation['startsAt']);
         self::assertSame('2026-12-14T06:30:00+00:00', $confirmation['endsAt']);
         self::assertNotContains(
-            '2026-12-14T06:00:00+00:00',
+            $slot['startsAt'],
             array_column($this->api('GET', $slotsUrl)['days'][0]['slots'], 'startsAt'),
         );
+    }
+
+    public function testBookingWithMalformedJsonIsRejected(): void
+    {
+        $error = $this->api('POST', '/api/calendars/owner/bookings', '{"eventTypeId":', 400);
+
+        self::assertSame('bad_request', $error['code']);
     }
 
     public function testBookedTimeIsClosedForAllEventTypes(): void
