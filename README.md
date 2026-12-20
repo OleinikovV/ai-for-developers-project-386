@@ -99,7 +99,7 @@ docker compose up --build
 1. [contract/openapi.yaml](contract/openapi.yaml) — спецификация OpenAPI;
 2. [frontend/src/api/generated](frontend/src/api/generated) — клиентский SDK. Фронтенд ходит в API только через него.
 
-После изменения контракта выполните `make generate` и закоммитьте результат.
+После изменения контракта выполните `make generate` и закоммитьте результат. GitHub Actions на каждый `push` повторяет `make generate` и командой `make check-generated` проверяет, что оба результата совпадают с закоммиченными: изменённый, недостающий или лишний файл роняет прогон, расхождение видно в логе.
 
 Серверный код из OpenAPI не генерируется: у Symfony нет встроенной поддержки, а генератор `php-symfony` из OpenAPI Generator мы не используем из-за качества кода. Поэтому бэкенд написан по контракту и проверяется тестами:
 
