@@ -12,9 +12,10 @@
 
 ```bash
 make up        # Запустить проект: http://localhost:8080
-make check     # Все обязательные проверки: test + lint
-make test      # PHPUnit, миграции тестовой БД и сборка frontend
-make lint      # PHPStan, PHP CS Fixer, Doctrine schema и TypeScript
+make check     # Все обязательные проверки: test + lint + e2e
+make test      # PHPUnit, миграции тестовой БД, unit-тесты frontend (vitest) и его сборка
+make lint      # PHPStan, PHP CS Fixer, Doctrine schema, TypeScript и проверка SDK во frontend
+make e2e       # Браузерный сценарий гостя (Playwright); сам поднимает проект
 make fix       # Автоисправить стиль PHP
 make generate  # Обновить OpenAPI и клиентский SDK из TypeSpec
 make check-generated # После generate: совпадает ли результат с коммитом
@@ -25,7 +26,7 @@ make logs      # Смотреть логи
 
 Перед завершением изменений запускать `make check`; при изменении логики записи — также `make race`. GitHub Actions выполняет те же команды на каждый `push`, а перед ними — `make generate` и `make check-generated`: прогон падает, если сгенерированное расходится с закоммиченным.
 
-`make race` оставляет одну запись в локальной базе. `make reset` безвозвратно удаляет данные PostgreSQL: не запускать без явного разрешения пользователя.
+`make race` и `make e2e` (входит в `make check`) оставляют по одной записи в локальной базе за запуск; `make e2e` к тому же оставляет запущенным web-стек. Не запускать `make check` одновременно с `npm ci` в работающем проекте: у них общий том `node_modules`. `make reset` безвозвратно удаляет данные PostgreSQL: не запускать без явного разрешения пользователя.
 
 ## Правила
 
